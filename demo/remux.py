@@ -42,21 +42,77 @@ def main() -> None:
     total = max(vlen, t + 1.0)
     hold = max(0.0, total - vlen)
     filt.append(f"{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad[aout]")
-    filt.append(f"[0:v]fps=30,scale=1440:900,format=yuv420p,tpad=stop_mode=clone:stop_duration={hold:.2f}[vout]")
+    filt.append(
+        f"[0:v]fps=30,scale=1440:900,format=yuv420p,tpad=stop_mode=clone:stop_duration={hold:.2f}[vout]"
+    )
     tmp = Path(out).with_name("segment_voiced.mp4")
     subprocess.run(
-        [FF, "-y", "-loglevel", "error", "-i", seg, *inputs, "-filter_complex", ";".join(filt),
-         "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.2f}",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "1", str(tmp)],
+        [
+            FF,
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            seg,
+            *inputs,
+            "-filter_complex",
+            ";".join(filt),
+            "-map",
+            "[vout]",
+            "-map",
+            "[aout]",
+            "-t",
+            f"{total:.2f}",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "160k",
+            "-ar",
+            "48000",
+            "-ac",
+            "1",
+            str(tmp),
+        ],
         check=True,
     )
     subprocess.run(
-        [FF, "-y", "-loglevel", "error", "-i", main_mp4, "-i", str(tmp), "-filter_complex",
-         "[0:v]fps=30,scale=1440:900,setsar=1,format=yuv420p[v0];[1:v]setsar=1[v1];"
-         "[0:a]aresample=48000,aformat=channel_layouts=mono[a0];[1:a]aformat=channel_layouts=mono[a1];"
-         "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]",
-         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out],
+        [
+            FF,
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            main_mp4,
+            "-i",
+            str(tmp),
+            "-filter_complex",
+            "[0:v]fps=30,scale=1440:900,setsar=1,format=yuv420p[v0];[1:v]setsar=1[v1];"
+            "[0:a]aresample=48000,aformat=channel_layouts=mono[a0];[1:a]aformat=channel_layouts=mono[a1];"
+            "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]",
+            "-map",
+            "[v]",
+            "-map",
+            "[a]",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "160k",
+            "-movflags",
+            "+faststart",
+            out,
+        ],
         check=True,
     )
     print(f"segment {vlen:.1f}s -> {total:.1f}s (held {hold:.1f}s); wrote {out}")

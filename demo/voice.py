@@ -56,7 +56,14 @@ def main() -> None:
                 if sim >= MIN_SIM + 0.05:
                     break
             assert best is not None
-            report.append({"block": b["id"], "sentence": sent, "similarity": round(best[0], 3), "seed": best[2]})
+            report.append(
+                {
+                    "block": b["id"],
+                    "sentence": sent,
+                    "similarity": round(best[0], 3),
+                    "seed": best[2],
+                }
+            )
             print(f"{b['id']} sim={best[0]:.3f} seed={best[2]} | {sent[:70]}", flush=True)
             parts += [best[1], np.zeros(int(GAP_S * sr), dtype=np.float32)]
         sf.write(target, np.concatenate(parts), sr)

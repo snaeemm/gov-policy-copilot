@@ -21,3 +21,4 @@ eval/results/latest.json
 eval/results/drift-report.md
 ml/artifacts/
 mlruns/
+demo/work/
